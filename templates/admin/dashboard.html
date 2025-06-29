@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard | Vehicle Parking App{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header bg-primary-blue-light text-white">
+                <h4>Admin Dashboard</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-primary-blue">
+                            <div class="card-body text-center text-dark">
+                                <i class="fas fa-car fa-3x mb-3"></i>
+                                <h1>{{ total_lots }}</h1>
+                                <h5><strong>Parking Lots</strong></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-success">
+                            <div class="card-body text-center text-dark">
+                                <i class="fas fa-parking fa-3x mb-3"></i>
+                                <h1>{{ total_spots }}</h1>
+                                <h5><strong>Total Spots</strong></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-info">
+                            <div class="card-body text-center text-dark">
+                                <i class="fas fa-check-circle fa-3x mb-3"></i>
+                                <h1>{{ available_spots }}</h1>
+                                <h5><strong>Available Spots</strong></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-warning">
+                            <div class="card-body text-center text-dark">
+                                <i class="fas fa-times-circle fa-3x mb-3"></i>
+                                <h1>{{ occupied_spots }}</h1>
+                                <h5><strong>Occupied Spots</strong></h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-secondary">
+                            <div class="card-body text-center text-dark">
+                                <i class="fas fa-users fa-3x mb-3"></i>
+                                <h1>{{ total_users }}</h1>
+                                <h5><strong>Registered Users</strong></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-danger">
+                            <div class="card-body text-center text-dark">
+                                <i class="fas fa-ticket-alt fa-3x mb-3"></i>
+                                <h1>{{ total_reservations }}</h1>
+                                <h5><strong>Total Reservations</strong></h5>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">Quick Actions</h5>
+                                <div class="d-grid gap-2">
+                                    <a href="{{ url_for('admin_parking_lots') }}" class="btn btn-primary">Manage Parking Lots</a>
+                                    <a href="{{ url_for('admin_users') }}" class="btn btn-secondary">View Users</a>
+                                    <a href="{{ url_for('add_parking_lot') }}" class="btn btn-success">Add New Parking Lot</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Parking Lots Occupancy</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="lotOccupancyChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5>Reservations by Day (Last 7 Days)</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="reservationsChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load chart data from API
+        fetch('/api/admin/chart-data')
+            .then(response => response.json())
+            .then(data => {
+                // Parking Lots Occupancy Chart
+                const lotCtx = document.getElementById('lotOccupancyChart').getContext('2d');
+                new Chart(lotCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: data.lots.labels,
+                        datasets: [
+                            {
+                                label: 'Available Spots',
+                                data: data.lots.available,
+                                backgroundColor: 'rgba(40, 167, 69, 0.7)',
+                                borderColor: 'rgba(40, 167, 69, 1)',
+                                borderWidth: 1
+                            },
+                            
+                            {
+                                label: 'Occupied Spots',
+                                data: data.lots.occupied,
+                                backgroundColor: 'rgba(220, 53, 69, 0.7)',
+                                borderColor: 'rgba(220, 53, 69, 1)',
+                                borderWidth: 1
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Parking Lot Occupancy'
+                            }
+                        }
+                    }
+                });
+
+                // Reservations by Day Chart
+                const resCtx = document.getElementById('reservationsChart').getContext('2d');
+                new Chart(resCtx, {
+                    type: 'line',
+                    data: {
+                        labels: data.reservations.labels,
+                        datasets: [{
+                            label: 'Reservations',
+                            data: data.reservations.counts,
+                            fill: false,
+                            backgroundColor: 'rgba(13, 110, 253, 0.7)',
+                            borderColor: 'rgba(13, 110, 253, 1)',
+                            tension: 0.1,
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    stepSize: 1
+                                }
+                            }
+                        },
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Reservations by Day'
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => console.error('Error loading chart data:', error));
+    });
+</script>
+{% endblock %}

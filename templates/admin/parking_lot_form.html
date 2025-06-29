@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if lot %}Edit Parking Lot{% else %}Add Parking Lot{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary-blue-light text-white">
+                <h4>{% if lot %}Edit Parking Lot{% else %}Add New Parking Lot{% endif %}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('edit_parking_lot', lot_id=lot.id) if lot else url_for('add_parking_lot') }}">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="location_name" class="form-label">Location Name</label>
+                            <input type="text" class="form-control" id="location_name" name="location_name" 
+                                   value="{{ lot.location_name if lot else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="price" class="form-label">Price per Hour (₹)</label>
+                            <input type="number" class="form-control" id="price" name="price" min="0" step="0.01" 
+                                   value="{{ lot.price if lot else '' }}" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <input type="text" class="form-control" id="address" name="address" 
+                               value="{{ lot.address if lot else '' }}" required>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="pin_code" class="form-label">Pin Code</label>
+                            <input type="text" class="form-control" id="pin_code" name="pin_code" 
+                                   value="{{ lot.pin_code if lot else '' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="number_of_spots" class="form-label">Number of Parking Spots</label>
+                            <input type="number" class="form-control" id="number_of_spots" name="number_of_spots" 
+                                   min="1" step="1" value="{{ lot.number_of_spots if lot else '' }}" required>
+                            {% if lot %}
+                                <small class="form-text text-warning">
+                                    Note: Reducing the number of spots will only remove empty spots. 
+                                    You need at least {{ lot.get_occupied_spots_count() }} spots (currently occupied).
+                                </small>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('admin_parking_lots') }}" class="btn btn-secondary me-md-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary">
+                            {% if lot %}Save Changes{% else %}Create Parking Lot{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

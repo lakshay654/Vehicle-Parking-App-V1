@@ -1,0 +1,198 @@
+{% extends 'base.html' %}
+
+{% block title %}Parking History | Vehicle Parking App{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary-blue-light text-white d-flex justify-content-between align-items-center">
+                <h4>Your Parking History</h4>
+                <a href="{{ url_for('user_dashboard') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+            </div>
+            <div class="card-body">
+                <!-- Summary Card -->
+                <div class="card mb-4 bg-dark-light text-white">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 text-center">
+                                <h5 class="text-white">Total Reservations</h5>
+                                <h2 class="text-white">{{ reservation_data|length }}</h2>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <h5 class="text-white">Active Reservations</h5>
+                                <h2 class="text-white">{{ reservation_data|selectattr('reservation.leaving_timestamp', 'none')|list|length }}</h2>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <h5 class="text-white">Total Spent</h5>
+                                <h2 class="text-white">₹ {{ "%.2f"|format(total_spent) }}</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Parking History Chart -->
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5>Parking History Visualization</h5>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="historyChart" height="300"></canvas>
+                    </div>
+                </div>
+                
+                <!-- History Table -->
+                <h5 class="mb-3">Detailed History</h5>
+                {% if reservation_data %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Parking Lot</th>
+                                    <th>Spot #</th>
+                                    <th>Start Time</th>
+                                    <th>End Time</th>
+                                    <th>Duration</th>
+                                    <th>Cost</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for data in reservation_data %}
+                                <tr>
+                                    <td>{{ data.reservation.parking_timestamp | format_datetime('%Y-%m-%d') }}</td>
+                                    <td>{{ data.lot.location_name }}</td>
+                                    <td>{{ data.spot.spot_number }}</td>
+                                    <td>{{ data.reservation.parking_timestamp | format_datetime('%H:%M:%S') }}</td>
+                                    <td>
+                                        {% if data.reservation.leaving_timestamp %}
+                                            {{ data.reservation.leaving_timestamp | format_datetime('%H:%M:%S') }}
+                                        {% else %}
+                                            <span class="badge bg-info">Active</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if data.duration %}
+                                            {{ calculate_duration(data.reservation.parking_timestamp, data.reservation.leaving_timestamp) }}
+                                        {% else %}
+                                            <span class="badge bg-info">In Progress</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if data.reservation.leaving_timestamp %}
+                                            Rs. {{ "%.2f"|format(data.cost) }}
+                                        {% else %}
+                                            <span class="badge bg-info">In Progress</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if data.reservation.leaving_timestamp %}
+                                            <span class="badge bg-success">Completed</span>
+                                        {% else %}
+                                            <span class="badge bg-warning">Active</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <h5>No parking history</h5>
+                        <p>You haven't parked any vehicles yet. Book a parking spot to see your history here.</p>
+                        <a href="{{ url_for('user_parking_lots') }}" class="btn btn-primary">
+                            <i class="fas fa-car-side"></i> Book a Spot
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load chart data from API
+        fetch('/api/user/chart-data')
+            .then(response => response.json())
+            .then(data => {
+                const chartData = data.history;
+                
+                
+                    // Create the chart
+                    const ctx = document.getElementById('historyChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: chartData.labels,
+                            datasets: [
+                                {
+                                    label: 'Duration (hours)',
+                                    data: chartData.durations,
+                                    borderColor: 'rgba(13, 110, 253, 1)',
+                                    backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                                    borderWidth: 2,
+                                    fill: false,
+                                    yAxisID: 'y',
+                                },
+                                {
+                                    label: 'Cost (Rs.)',
+                                    data: chartData.costs,
+                                    borderColor: 'rgba(40, 167, 69, 1)',
+                                    backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                                    borderWidth: 2,
+                                    fill: false,
+                                    yAxisID: 'y1',
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            scales: {
+                                y: {
+                                    type: 'linear',
+                                    display: true,
+                                    position: 'left',
+                                    title: {
+                                        display: true,
+                                        text: 'Duration (hours)'
+                                    }
+                                },
+                                y1: {
+                                    type: 'linear',
+                                    display: true,
+                                    position: 'right',
+                                    title: {
+                                        display: true,
+                                        text: 'Cost (Rs.)'
+                                    },
+                                    grid: {
+                                        drawOnChartArea: false
+                                    }
+                                }
+                            },
+                            plugins: {
+                                title: {
+                                    display: true,
+                                    text: 'Your Parking History'
+                                }
+                            }
+                        }
+                    });
+            })
+            .catch(error => {
+                console.error('Error loading chart data:', error);
+                const ctx = document.getElementById('historyChart').getContext('2d');
+                ctx.font = '16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('Error loading chart data', ctx.canvas.width/2, ctx.canvas.height/2);
+            });
+    });
+</script>
+{% endblock %}

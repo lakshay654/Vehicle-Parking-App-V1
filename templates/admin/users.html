@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Users | Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary-blue-light text-white">
+                <h4>Registered Users</h4>
+            </div>
+            
+            <div class="card-body">
+                {% if user_data %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Registration Date</th>
+                                    <th>Active Reservations</th>
+                                    <th>Total Reservations</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for data in user_data %}
+                                <tr>
+                                    <td>{{ data.user.id }}</td>
+                                    <td>{{ data.user.username }}</td>
+                                    <td>{{ data.user.email }}</td>
+                                    <td>{{ data.user.created_at | format_datetime }}</td>
+                                    <td>
+                                        {% if data.active_reservations > 0 %}
+                                            <span class="badge bg-success">{{ data.active_reservations }}</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">0</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ data.total_reservations }}</td>
+                                    <td>
+                                        <!-- usermodal define in end -->
+                                        <button class="btn btn-sm btn-info" type="button" data-bs-toggle="modal" data-bs-target="#userModal{{ data.user.id }}">
+                                            <i class="fas fa-info-circle"></i> Details
+                                        </button>
+                                        {% if data.active_reservations >= 0 %}
+                                            <button type="button" class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#blockModal{{ data.user.id }}">
+                                                <i class="fas fa-ban"></i> {% if data.user.is_blocked %}Unblock{% else %}Block{% endif %}
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ data.user.id }}">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <h5>No users registered yet</h5>
+                        <p>There are no registered users in the system.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User detail modals -->
+{% for data in user_data %}
+<!-- User Details Modal -->
+<div class="modal fade" id="userModal{{ data.user.id }}" tabindex="-1" aria-labelledby="userModalLabel{{ data.user.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary-blue-light text-white">
+                <h5 class="modal-title" id="userModalLabel{{ data.user.id }}">User Details: {{ data.user.username }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>User Information</h6>
+                        <p><strong>ID:</strong> {{ data.user.id }}</p>
+                        <p><strong>Username:</strong> {{ data.user.username }}</p>
+                        <p><strong>Email:</strong> {{ data.user.email }}</p>
+                        <p><strong>Registration Date:</strong> {{ data.user.created_at | format_datetime }}</p>
+                        <p><strong>Status:</strong> 
+                            {% if data.user.is_blocked %}
+                                <span class="badge bg-danger">Blocked</span>
+                            {% else %}
+                                <span class="badge bg-success">Active</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Reservation Statistics</h6>
+                        <p><strong>Active Reservations:</strong> {{ data.active_reservations }}</p>
+                        <p><strong>Total Reservations:</strong> {{ data.total_reservations }}</p>
+                    </div>
+                </div>
+
+                {% set active_reservations = data.user.reservations | selectattr('leaving_timestamp', 'none') | list %}
+                {% if active_reservations %}
+                <h6 class="mt-4">Active Reservations</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                        <thead>
+                            <tr>
+                                <th>Reservation ID</th>
+                                <th>Parking Lot</th>
+                                <th>Spot #</th>
+                                <th>Since</th>
+                                <th>Duration</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for res in active_reservations %}
+                            {% set spot = res.spot %}
+                            {% set lot = spot.lot %}
+                            <tr>
+                                <td>{{ res.id }}</td>
+                                <td>{{ lot.location_name }}</td>
+                                <td>{{ spot.spot_number }}</td>
+                                <td>{{ res.parking_timestamp | format_datetime }}</td>
+                                <td>{{ calculate_duration(res.parking_timestamp, now) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                {% if data.active_reservations >= 0 %}
+                    <button type="button" class="btn {% if data.user.is_blocked %}btn-success{% else %}btn-warning{% endif %}" data-bs-toggle="modal" data-bs-target="#blockModal{{ data.user.id }}" data-bs-dismiss="modal">
+                        {% if data.user.is_blocked %}Unblock User{% else %}Block User{% endif %}
+                    </button>
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ data.user.id }}" data-bs-dismiss="modal">
+                        Delete User
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Block/Unblock User Modal -->
+<div class="modal fade" id="blockModal{{ data.user.id }}" tabindex="-1" aria-labelledby="blockModalLabel{{ data.user.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header {% if data.user.is_blocked %}bg-success{% else %}bg-warning{% endif %} text-white">
+                <h5 class="modal-title" id="blockModalLabel{{ data.user.id }}">{% if data.user.is_blocked %}Unblock{% else %}Block{% endif %} User Confirmation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                {% if data.user.is_blocked %}
+                <p>Are you sure you want to unblock user <strong>{{ data.user.username }}</strong>?</p>
+                <p>This will allow the user to log in and use the system again.</p>
+                {% else %}
+                <p>Are you sure you want to block user <strong>{{ data.user.username }}</strong>?</p>
+                <p>Blocking this user will prevent them from logging in or using the system until unblocked.</p>
+                {% endif %}
+                
+                {% if data.active_reservations > 0 %}
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i> This user has active reservations. They must be completed before the user can be blocked.
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                {% if data.active_reservations == 0 %}
+                <form action="/admin/user/block/{{ data.user.id }}" method="POST">
+                    <button type="submit" class="btn {% if data.user.is_blocked %}btn-success{% else %}btn-warning{% endif %}">
+                        {% if data.user.is_blocked %}Confirm Unblock{% else %}Confirm Block{% endif %}
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete User Modal -->
+<div class="modal fade" id="deleteModal{{ data.user.id }}" tabindex="-1" aria-labelledby="deleteModalLabel{{ data.user.id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel{{ data.user.id }}">Delete User Confirmation</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete user <strong>{{ data.user.username }}</strong>?</p>
+                <p><strong>Warning:</strong> This action cannot be undone. All user data including reservation history will be permanently deleted.</p>
+                
+                {% if data.active_reservations > 0 %}
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i> This user has active reservations. They must be completed before the user can be deleted.
+                </div>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                {% if data.active_reservations == 0 %}
+                <form action="/admin/user/delete/{{ data.user.id }}" method="POST">
+                    <button type="submit" class="btn btn-danger">Confirm Delete</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endfor %}
+{% endblock %}
+

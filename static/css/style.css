@@ -1,0 +1,514 @@
+/* Import Google Fonts - Inter for clean modern look */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+    /* Main Color Palette */
+    --primary-blue: #14bdf5;
+    --primary-blue-light: #09a3f7;
+    --primary-blue-hover: #0097ca;
+    --light-blue: #E9F1FA;
+    --white: #FFFFFF;
+    --dark-text: #1A1A1A;
+    --dark-light: #313131fa;
+    --medium-text: #4A4A4A;
+    
+    /* Additional UI Colors */
+    --success: #4BB543;
+    --warning: #FFC107;
+    --danger: #F44336;
+    --info: #2196F3;
+    
+    /* Shadows and Effects */
+    --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --hover-shadow: 0 6px 20px rgba(0, 171, 228, 0.15);
+    --card-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --button-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+/* Basic Reset and Body Styles */
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Inter', sans-serif;
+    color: var(--medium-text);
+    background-color: var(--light-blue);
+    line-height: 1.6;
+    font-weight: 400;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Background decorative elements */
+
+body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    opacity: 0.1;
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* top background circle */
+body::before {
+    background: var(--primary-blue);
+    width: 400px;
+    height: 400px;
+    top: -100px;
+    right: -100px;
+}
+
+/* bottom background circle */
+body::after {
+    background: var(--primary-blue);
+    width: 300px;
+    height: 300px;
+    bottom: -50px;
+    left: -100px;
+} */
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    color: var(--dark-text);
+    margin-bottom: 1rem;
+    line-height: 1.3;
+}
+
+h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+}
+
+h2 {
+    font-size: 2rem;
+}
+
+h3 {
+    font-size: 1.5rem;
+}
+
+p {
+    margin-bottom: 1rem;
+    color: var(--medium-text);
+}
+
+a {
+    color: var(--primary-blue);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+a:hover {
+    color: var(--primary-blue-hover);
+}
+
+/* Navbar Styling */
+.navbar {
+    background-color: var(--white) !important;
+    box-shadow: var(--box-shadow);
+    padding: 0.8rem 1rem;
+    z-index: 1000;
+}
+
+.navbar-brand {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--dark-text) !important;
+    display: flex;
+    align-items: center;
+}
+
+/* .navbar-brand img {
+    height: 32px;
+    margin-right: 8px;
+} */
+
+.nav-link {
+    color: var(--medium-text) !important;
+    font-weight: 500;
+    padding: 0.5rem 1rem !important;
+    position: relative;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.nav-link:hover {
+    color: var(--primary-blue) !important;
+}
+
+/* .nav-link:hover::after {
+    width: 80%;
+}
+
+.navbar-toggler {
+    border: none;
+    color: var(--dark-text);
+}
+
+.navbar-toggler:focus {
+    box-shadow: none;
+} */
+
+/* Button Styles */
+.btn {
+    padding: 0.5rem 1.5rem;
+    font-weight: 500;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    box-shadow: var(--button-shadow);
+    text-transform: none;
+    font-size: 0.95rem;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Button Hover Effects */
+.btn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--hover-shadow);
+}
+
+/* Primary Button like manage booking, view user in admin page */
+.btn-primary {
+    background-color: var(--primary-blue);
+    border-color: var(--primary-blue);
+    color: white;
+}
+
+/* Primary Button Hover Effects */
+.btn-primary:hover {
+    background-color: var(--primary-blue-hover);
+    border-color: var(--primary-blue-hover);
+}
+
+/* Large Button Size SignIn, Admin Signin */
+.btn-lg {
+    padding: 0.75rem 2rem;
+    font-size: 1.1rem;
+}
+
+/* Small Button Size like view, edit, delete*/
+.btn-sm {
+    padding: 0.25rem 1rem;
+    font-size: 0.875rem;
+}
+
+/* Outline Button like register, logout etc */
+.btn-outline-primary {
+    color: var(--primary-blue);
+    border-color: var(--primary-blue);
+    background-color: transparent;
+}
+
+.btn-outline-primary:hover {
+    background-color: var(--primary-blue);
+    color: white;
+    border-color: var(--primary-blue);
+}
+
+/* Card Styles used in Admin page */
+.card {
+    background-color: var(--white);
+    border: none;
+    border-radius: 8px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 1.5rem;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+.card:hover {
+    box-shadow: var(--hover-shadow);
+    transform: translateY(-5px);
+}
+
+.card-header {
+    background-color: var(--white);
+    /* border-bottom: 1px solid rgba(0, 0, 0, 0.08); */
+    padding: 1.25rem 1.5rem;
+    font-weight: 600;
+    color: var(--dark-text);
+}
+
+/* Card body */
+.card-body {
+    padding: 1.5rem;
+}
+
+/* Card Title used in admin dashboard */
+.card-title {
+    color: var(--dark-text);
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+/* Feature card */
+.feature-card {
+    text-align: center;
+    padding: 2rem 1.5rem;
+    height: 100%;
+}
+
+/* Badge Styles */
+.badge {
+    padding: 0.4em 0.8em;
+    font-weight: 600;
+    font-size: 0.75rem;
+    border-radius: 4px;
+}
+
+/* Alert Styles */
+.alert {
+    border-radius: 8px;
+    border: none;
+    box-shadow: var(--card-shadow);
+    padding: 1rem 1.5rem;
+}
+
+.alert-success {
+    background-color: rgba(75, 181, 67, 0.1);
+    color: var(--success);
+    border-left: 4px solid var(--success);
+}
+
+.alert-warning {
+    background-color: rgba(255, 193, 7, 0.1);
+    color: #876500;
+    border-left: 4px solid var(--warning);
+}
+
+.alert-danger {
+    background-color: rgba(244, 67, 54, 0.1);
+    color: var(--danger);
+    border-left: 4px solid var(--danger);
+}
+
+.alert-info {
+    background-color: rgba(33, 150, 243, 0.1);
+    color: var(--info);
+    border-left: 4px solid var(--info);
+}
+
+/* Form Styles */
+.form-control, .form-select {
+    border: 1px solid #E0E0E0;
+    padding: 0.6rem 1rem;
+    border-radius: 6px;
+    color: var(--dark-text);
+    background-color: var(--white);
+    transition: all 0.3s ease;
+    box-shadow: none;
+}
+
+.form-control:focus, .form-select:focus {
+    box-shadow: 0 0 0 3px rgba(0, 171, 228, 0.25);
+    border-color: var(--primary-blue);
+}
+
+.form-label {
+    font-weight: 500;
+    color: var(--dark-text);
+    margin-bottom: 0.5rem;
+}
+
+.form-text {
+    color: var(--medium-text);
+}
+
+/* Table Styles */
+.table {
+    color: var(--medium-text);
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    background-color: var(--white);
+}
+
+.table thead th {
+    background-color: var(--light-blue);
+    color: var(--dark-text);
+    font-weight: 600;
+    padding: 1rem;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.table tbody tr {
+    transition: all 0.3s ease;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(0, 171, 228, 0.05);
+}
+
+.table tbody tr:not(:last-child) {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.table td {
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+/* Footer Styling */
+.footer {
+    margin-top: auto;
+    padding: 2rem 0;
+    background-color: var(--white);
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    position: relative;
+}
+
+/* Hero Section */
+.hero-section {
+    padding: 5rem 0;
+    background-color: var(--white);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hero-title {
+    font-size: 3rem;
+    font-weight: 700;
+    color: var(--dark-text);
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+}
+
+.hero-subtitle {
+    font-size: 1.25rem;
+    color: var(--medium-text);
+    margin-bottom: 2rem;
+}
+
+.hero-image {
+    position: relative;
+    z-index: 1;
+}
+
+/* Tabs */
+.nav-tabs {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    margin-bottom: 1.5rem;
+}
+
+.nav-tabs .nav-link {
+    color: var(--medium-text);
+    border: none;
+    padding: 0.8rem 1.5rem;
+    margin-right: 0.5rem;
+    font-weight: 500;
+    position: relative;
+}
+
+.nav-tabs .nav-link:hover {
+    border-color: transparent;
+    color: var(--primary-blue);
+}
+
+.nav-tabs .nav-link.active {
+    color: var(--primary-blue);
+    background-color: transparent;
+    border-color: transparent;
+}
+
+.nav-tabs .nav-link.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; /* Extend slightly below to ensure connection */
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--primary-blue);
+}
+
+/* Chart Styling */
+canvas {
+    display: block;
+    max-width: 100%;
+    margin-bottom: 1.5rem;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+/* Utility Classes */
+.bg-light-blue {
+    background-color: var(--light-blue);
+}
+
+.bg-primary-blue {
+    background-color: var(--primary-blue);
+}
+
+.bg-primary-blue-light {
+    background-color: var(--primary-blue-light);
+}
+
+.bg-dark-light {
+    background-color: var(--dark-light);
+}
+
+.bg-white {
+    background-color: var(--white);
+}
+
+.bg-black {
+    background-color: #000;
+}
+
+.text-primary-blue {
+    color: var(--primary-blue) !important;
+}
+
+/* Animation Utilities */
+/* Fade Animation invisible for 0.1s used in login page */
+.fade{
+    opacity: 0;
+    transition: opacity 0.1s ease-in-out;
+}
+
+/* Fade Animation visible after 0.1s used in login page */
+.fade.show {
+    opacity: 1;
+}
+
+/* Fade-in animation for elements that should appear smoothly */
+.fade-in {
+    animation: fadeIn 1.0s ease-out;
+}
+
+/* Circle Icon Styling */
+.circle-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0 auto;
+}
+
+/* Chart Styling */
+canvas {
+    display: block;
+    max-width: 100%;
+    width: 80% !important;    /* Ensures it fills the parent */
+    height: 350px !important;  /* Controls height */
+    margin-bottom: 1.5rem;
+    background: #fff;          /* Optional: white background */
+    border-radius: 8px;        /* Optional: rounded corners */
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05); /* Optional: subtle shadow */
+}

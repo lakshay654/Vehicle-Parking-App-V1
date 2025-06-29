@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="hero-section bg-white rounded-lg shadow-sm mb-5">
+    <div class="container py-5">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-5 mb-lg-0">
+                <div class="hero-content">
+                    <h1 class="hero-title">Smart Parking <br>Made Simple</h1>
+                    <p class="hero-subtitle">ParkEasy provides an intelligent solution for modern parking management with real-time monitoring and seamless booking.</p>
+                    
+                    {% if maintenance_mode %}
+                        <div class="alert alert-warning">
+                            <h4><i class="fas fa-tools me-2"></i> Maintenance Mode</h4>
+                            <p>Our system is currently undergoing maintenance. Some features may be unavailable.</p>
+                            {% if error %}
+                                <p class="mb-0"><strong>Details:</strong> {{ error }}</p>
+                            {% endif %}
+                        </div>
+                    {% elif error %}
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            {{ error }}
+                        </div>
+                    {% endif %}
+                    
+                    <div class="d-flex flex-wrap mt-4">
+                        {% if current_user.is_authenticated %}
+                            {% if current_user.get_id().startswith('admin_') %}
+                                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-primary btn-lg btn-glow">
+                                    Go to Dashboard
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('user_dashboard') }}" class="btn btn-primary btn-lg btn-glow">
+                                    Go to Dashboard
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg me-3 mb-2">
+                                Get Started
+                            </a>
+                            <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg mb-2">
+                                Create Account
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image text-center">
+                    <!-- SVG illustration of parking with modern tech elements -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="100%" height="350" viewBox="0 0 800 500" fill="none">
+                        <!-- Parking lot background -->
+                        <rect x="100" y="200" width="600" height="250" rx="10" fill="#E9F1FA" />
+                        
+                        <!-- Cars in the parking lot -->
+                        <rect x="150" y="230" width="80" height="40" rx="10" fill="#00ABE4" />
+                        <rect x="250" y="230" width="80" height="40" rx="10" fill="#4A4A4A" />
+                        <rect x="350" y="230" width="80" height="40" rx="10" fill="#00ABE4" />
+                        <rect x="450" y="230" width="80" height="40" rx="10" fill="#FFFFFF" stroke="#00ABE4" stroke-width="2" />
+                        <rect x="550" y="230" width="80" height="40" rx="10" fill="#4A4A4A" />
+                        
+                        <rect x="150" y="330" width="80" height="40" rx="10" fill="#FFFFFF" stroke="#00ABE4" stroke-width="2" />
+                        <rect x="250" y="330" width="80" height="40" rx="10" fill="#00ABE4" />
+                        <rect x="350" y="330" width="80" height="40" rx="10" fill="#4A4A4A" />
+                        <rect x="450" y="330" width="80" height="40" rx="10" fill="#00ABE4" />
+                        <rect x="550" y="330" width="80" height="40" rx="10" fill="#FFFFFF" stroke="#00ABE4" stroke-width="2" />
+                        
+                        <!-- Parking lines -->
+                        <line x1="200" y1="290" x2="200" y2="300" stroke="#4A4A4A" stroke-width="2" />
+                        <line x1="300" y1="290" x2="300" y2="300" stroke="#4A4A4A" stroke-width="2" />
+                        <line x1="400" y1="290" x2="400" y2="300" stroke="#4A4A4A" stroke-width="2" />
+                        <line x1="500" y1="290" x2="500" y2="300" stroke="#4A4A4A" stroke-width="2" />
+                        <line x1="600" y1="290" x2="600" y2="300" stroke="#4A4A4A" stroke-width="2" />
+                        
+                        <!-- Tech elements floating above -->
+                        <circle cx="400" cy="100" r="50" fill="#00ABE4" opacity="0.1" />
+                        <circle cx="400" cy="100" r="40" fill="#00ABE4" opacity="0.2" />
+                        <circle cx="400" cy="100" r="30" fill="#00ABE4" opacity="0.3" />
+                        
+                        <!-- Connection lines -->
+                        <line x1="400" y1="140" x2="190" y2="230" stroke="#00ABE4" stroke-width="1" stroke-dasharray="5,5" />
+                        <line x1="400" y1="140" x2="590" y2="230" stroke="#00ABE4" stroke-width="1" stroke-dasharray="5,5" />
+                        <line x1="400" y1="140" x2="290" y2="330" stroke="#00ABE4" stroke-width="1" stroke-dasharray="5,5" />
+                        <line x1="400" y1="140" x2="490" y2="330" stroke="#00ABE4" stroke-width="1" stroke-dasharray="5,5" />
+                        
+                        <!-- Data points -->
+                        <circle cx="190" cy="230" r="5" fill="#00ABE4" />
+                        <circle cx="590" cy="230" r="5" fill="#00ABE4" />
+                        <circle cx="290" cy="330" r="5" fill="#00ABE4" />
+                        <circle cx="490" cy="330" r="5" fill="#00ABE4" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+
+<!-- Features Section -->
+<section class="mb-5">
+    <div class="text-center mb-5">
+        <h2>Smart Features for Modern Parking</h2>
+        <p class="text-medium-text">Discover how ParkEasy transforms the parking experience</p>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card feature-card h-100">
+                <div class="icon-container">
+                    <i class="fas fa-car-side fa-3x text-primary"></i>
+                </div>
+                <h5 class="card-title">Real-time Availability</h5>
+                <p class="card-text">Find and book available parking spots instantly with live occupancy tracking.</p>
+                <span class="badge bg-success">Live</span>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card feature-card h-100">
+                <div class="icon-container">
+                    <i class="fas fa-history fa-3x text-primary"></i>
+                </div>
+                <h5 class="card-title">Usage Analytics</h5>
+                <p class="card-text">Track your parking history, expenses, and usage patterns with detailed reports.</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card feature-card h-100">
+                <div class="icon-container">
+                    <i class="fas fa-chart-line fa-3x text-primary"></i>
+                </div>
+                <h5 class="card-title">Predictive Insights</h5>
+                <p class="card-text">Utilize AI-powered forecasts to optimize parking allocation and pricing.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="mb-5">
+    <div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h3 class="text-center mb-4">How It Works</h3>
+        <div class="row g-4">
+        <div class="col-md-3 text-center">
+            <div class="circle-icon bg-primary text-white mb-3">1</div>
+            <h5>Register</h5>
+            <p class="text-muted">Create your account in seconds</p>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="circle-icon bg-primary text-white mb-3">2</div>
+            <h5>Find Parking</h5>
+            <p class="text-muted">Browse available parking lots</p>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="circle-icon bg-primary text-white mb-3">3</div>
+            <h5>Book a Spot</h5>
+            <p class="text-muted">Reserve your parking space</p>
+        </div>
+        <div class="col-md-3 text-center">
+            <div class="circle-icon bg-primary text-white mb-3">4</div>
+            <h5>Park & Go</h5>
+            <p class="text-muted">Park your vehicle and track your usage</p>
+        </div>
+        </div>
+    </div>
+    </div>
+</section>
+
+<!-- Info Cards -->
+<section class="mb-5">
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100 hover-highlight">
+                <div class="card-body">
+                    <h4 class="card-title text-primary-blue"><i class="fas fa-shield-alt me-2"></i> Secure Management</h4>
+                    <p>Our parking management system ensures secure transactions and data protection with enterprise-grade security protocols. All user information and payment details are encrypted and handled according to the highest industry standards.</p>
+                    <ul class="mt-3">
+                        <li>End-to-end encryption for all data</li>
+                        <li>Secure payment processing</li>
+                        <li>Regular security audits and updates</li>
+                        <li>Role-based access control</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+            <div class="card h-100 hover-highlight">
+                <div class="card-body">
+                    <h4 class="card-title text-primary-blue"><i class="fas fa-bolt me-2"></i> Smart Technology</h4>
+                    <p>ParkEasy leverages cutting-edge technology to deliver an efficient and seamless parking experience. Our system integrates IoT sensors, cloud computing, and mobile accessibility to provide real-time parking management.</p>
+                    <ul class="mt-3">
+                        <li>AI-powered occupancy prediction</li>
+                        <li>Automated spot assignment</li>
+                        <li>Integrated payment systems</li>
+                        <li>Mobile app synchronization</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
