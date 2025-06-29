@@ -26,7 +26,7 @@ A multi-user web application to manage vehicle parking efficiently across multip
 
 1. Clone the repository:
 
-   * git clone [https://github.com/your-username/vehicle-parking-app.git](https://github.com/your-username/vehicle-parking-app.git)
+   * git clone [https://github.com/21f3001076/Vehicle-Parking-App-V1.git](https://github.com/21f3001076/Vehicle-Parking-App-V1.git)
    * cd vehicle-parking-app
 2. Create a virtual environment and activate it:
 
