@@ -45,6 +45,6 @@ A multi-user web application to manage vehicle parking efficiently across multip
 
 ### Author
 
-Lakshay
-Roll No: 21f3001076
-Email: 21f3001076@ds.study.iitm.ac.in
+- Lakshay
+- Roll No: 21f3001076
+- Email: 21f3001076@ds.study.iitm.ac.in
