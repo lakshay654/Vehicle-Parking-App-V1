@@ -104,15 +104,6 @@
                 confirmPassword.setCustomValidity('');
             }
         });
-        
-        // Also check when password changes
-        password.addEventListener('input', function() {
-            if (confirmPassword.value && password.value !== confirmPassword.value) {
-                confirmPassword.setCustomValidity("Passwords don't match");
-            } else {
-                confirmPassword.setCustomValidity('');
-            }
-        });
     });
 </script>
 {% endblock %}
