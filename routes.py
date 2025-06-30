@@ -154,6 +154,11 @@ def admin_dashboard():
     occupied_spots = ParkingSpot.query.filter_by(status='O').count()
     total_users = User.query.count()
     total_reservations = Reservation.query.count()
+
+    # Calculate total amount earned
+    total_earned = db.session.query(
+        db.func.coalesce(db.func.sum(Reservation.parking_cost), 0)
+    ).filter(Reservation.leaving_timestamp != None).scalar()
     
     return render_template(
         'admin/dashboard.html',
