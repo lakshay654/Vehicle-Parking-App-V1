@@ -188,10 +188,6 @@
             })
             .catch(error => {
                 console.error('Error loading chart data:', error);
-                const ctx = document.getElementById('historyChart').getContext('2d');
-                ctx.font = '16px Arial';
-                ctx.textAlign = 'center';
-                ctx.fillText('Error loading chart data', ctx.canvas.width/2, ctx.canvas.height/2);
             });
     });
 </script>
