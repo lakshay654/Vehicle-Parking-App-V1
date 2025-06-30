@@ -30,7 +30,7 @@ def admin_required(f):
 def index():
     return render_template('index.html')
 
-# User Authentication Routes
+# -----------------------------User Authentication Routes-------------------------------
 # Register
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -143,7 +143,7 @@ def logout():
     flash('You have been logged out', 'info')
     return redirect(url_for('index'))
 
-# Admin Routes
+#------------------------------Admin Routes------------------------------------------
 @app.route('/admin/dashboard')
 @admin_required
 def admin_dashboard():
@@ -376,11 +376,16 @@ def admin_users():
         
         # Get total reservations count
         total_reservations = Reservation.query.filter_by(user_id=user.id).count()
+
+        # Calculate total cost for completed reservations
+        total_cost = db.session.query(db.func.coalesce(db.func.sum(Reservation.parking_cost), 0))\
+            .filter(Reservation.user_id == user.id, Reservation.leaving_timestamp != None).scalar()
         
         user_data.append({
             'user': user,
             'active_reservations': active_reservations,
-            'total_reservations': total_reservations
+            'total_reservations': total_reservations,
+            'total_cost' : total_cost
         })
     
     now = get_current_time()
