@@ -139,19 +139,6 @@ a:hover {
     color: var(--primary-blue) !important;
 }
 
-/* .nav-link:hover::after {
-    width: 80%;
-}
-
-.navbar-toggler {
-    border: none;
-    color: var(--dark-text);
-}
-
-.navbar-toggler:focus {
-    box-shadow: none;
-} */
-
 /* Button Styles */
 .btn {
     padding: 0.5rem 1.5rem;
