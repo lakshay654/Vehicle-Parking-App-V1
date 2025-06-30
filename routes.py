@@ -168,7 +168,7 @@ def admin_dashboard():
         occupied_spots=occupied_spots,
         total_users=total_users,
         total_reservations=total_reservations,
-        # lot_data=lot_data
+        total_earned=total_earned,
     )
 
 @app.route('/admin/parking-lots')
